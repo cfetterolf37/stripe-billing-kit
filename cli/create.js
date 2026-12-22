@@ -83,7 +83,15 @@ const REQUIRED_DEPS = [
   'stripe',
   '@supabase/supabase-js',
   '@supabase/ssr',
+  'clsx',
+  'tailwind-merge',
 ]
+
+// Newer Stripe releases change the typed apiVersion and fail to compile against
+// lib/stripe/client.ts. Update both together.
+const VERSION_PINS = {
+  stripe: '~22.2.0',
+}
 
 function checkDependencies() {
   const pkgPath = path.join(targetDir, 'package.json')
@@ -93,7 +101,9 @@ function checkDependencies() {
     ...pkg.devDependencies,
   }
 
-  return REQUIRED_DEPS.filter((dep) => !installed[dep])
+  return REQUIRED_DEPS
+    .filter((dep) => !installed[dep])
+    .map((dep) => (VERSION_PINS[dep] ? `${dep}@${VERSION_PINS[dep]}` : dep))
 }
 
 // ─── Main ─────────────────────────────────────────────────────────────────────

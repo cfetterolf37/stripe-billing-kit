@@ -22,7 +22,7 @@ Before starting, make sure you have:
 ## Step 1 — Install dependencies
 
 ```bash
-npm install stripe @stripe/stripe-js @supabase/supabase-js @supabase/ssr
+npm install stripe@~22.2.0 @stripe/stripe-js @supabase/supabase-js @supabase/ssr clsx tailwind-merge
 ```
 
 That's the full dependency list. No other packages required.
