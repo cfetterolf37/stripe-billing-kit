@@ -10,7 +10,7 @@ npx create-stripe-billing-kit
 
 > Run inside an existing Next.js project to scaffold billing in seconds.
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/your-username/stripe-billing-kit)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/cfetterolf37/stripe-billing-kit)
 
 ---
 
@@ -194,11 +194,11 @@ E2E tests cover unauthenticated redirects, login/signup pages, and (with test cr
 
 ```bash
 # Clone the repo
-git clone https://github.com/your-username/stripe-billing-kit my-app
+git clone https://github.com/cfetterolf37/stripe-billing-kit my-app
 cd my-app
 npm install
 
-# Or scaffold into an existing Next.js project (once published to npm):
+# Or scaffold into an existing Next.js project:
 npx create-stripe-billing-kit
 ```
 
