@@ -91,26 +91,12 @@ cli/
                             checks for missing deps, prints next steps
 package.npm.json            Publishable npm package.json (rename to package.json to publish)
 
-monetization/
-  MONETIZE-OVERVIEW.md      Master strategy — revenue streams, launch sequence, the flywheel
-  MONETIZE-GUMROAD.md       Listing copy, pricing tiers, thumbnail guide, launch strategy
-  MONETIZE-UPWORK.md        Profile copy, service packages, proposal template, scope control
-  MONETIZE-NPM.md           Open-source core + pro SaaS model, star-building, phase rollout
-  MONETIZE-CONTENT.md       YouTube structure + timestamps, repurposing plan, 90-day calendar
-  MONETIZE-LICENSE.md       License key server, GitHub collaborator automation, tier pricing
-  MONETIZE-WHOP.md          Community membership, recurring revenue, content calendar
-  MONETIZE-GITHUB.md        GitHub Sponsors setup, README as landing page, star tactics
-  NPM-PUBLISHING.md         Step-by-step npm publish, .npmignore, versioning, pnpm workspaces
-
 docs/
   SETUP.md                  11-step setup guide — Supabase, Stripe, webhooks, testing
   WEBHOOKS.md               Local testing, event reference, debugging checklist, production
   PLANS.md                  Plan config + feature gate usage, server + client patterns
   DEPLOYMENT.md             Pre-deploy checklist, Vercel setup, live mode migration
   TROUBLESHOOTING.md        Common errors indexed by exact message
-
-BONUS/
-  stripe-test-checklist.md  30+ item pre-launch QA checklist
 ```
 
 ---
