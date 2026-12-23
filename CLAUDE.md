@@ -83,7 +83,8 @@ middleware.ts               Supabase session refresh on every request — requir
 supabase/migrations/
   001_subscriptions.sql     Creates subscriptions table, unique constraints, indexes,
                             updated_at trigger, enables Realtime publication
-  002_rls_policies.sql      Enables RLS; users_read_own_subscription + users_insert_own_subscription
+  002_rls_policies.sql      Enables RLS; users_read_own_subscription (read only, no client writes)
+  003_remove_insert_policy.sql  Drops the old users_insert_own_subscription policy on existing projects
 
 cli/
   create.js                 npx create-stripe-billing-kit scaffolder

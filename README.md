@@ -213,7 +213,7 @@ cp .env.example .env.local
 
 ```bash
 supabase db push
-# Or paste supabase/migrations/001_subscriptions.sql then 002_rls_policies.sql
+# Or paste supabase/migrations/001_subscriptions.sql, 002_rls_policies.sql, then 003_remove_insert_policy.sql
 # into the Supabase SQL Editor and run in order
 ```
 
@@ -312,6 +312,7 @@ package.json                Project dependencies + test scripts
 supabase/migrations/
   001_subscriptions.sql     Creates subscriptions table + indexes + realtime
   002_rls_policies.sql      RLS policies (users read only their own row)
+  003_remove_insert_policy.sql  Security fix for projects created before this migration
 
 cli/
   create.js                 CLI scaffolder for npx create-stripe-billing-kit

@@ -18,13 +18,10 @@ CREATE POLICY "users_read_own_subscription"
   TO authenticated
   USING (auth.uid() = user_id);
 
--- Users can insert their own row (e.g., on first login/signup).
--- Webhook handlers use the service role key which bypasses RLS entirely.
-CREATE POLICY "users_insert_own_subscription"
-  ON public.subscriptions
-  FOR INSERT
-  TO authenticated
-  WITH CHECK (auth.uid() = user_id);
+-- Users CANNOT insert a subscription row, not even their own.
+-- An insert policy would let them create one with plan = 'team'.
+-- The free-tier row is created server-side by ensureSubscriptionRow(),
+-- which uses the service role key.
 
 -- Users CANNOT update their own subscription directly.
 -- All updates come through webhook handlers using the service role key.
@@ -45,4 +42,4 @@ CREATE POLICY "users_insert_own_subscription"
 --   FROM pg_policies
 --   WHERE tablename = 'subscriptions';
 --
--- You should see two policies: users_read_own_subscription and users_insert_own_subscription.
+-- You should see one policy: users_read_own_subscription.

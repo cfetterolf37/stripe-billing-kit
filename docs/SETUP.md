@@ -80,7 +80,7 @@ You'll fill in each value in the steps below. Leave the file open.
 
 ### 4b. Run the database migrations
 
-The kit ships two migration files. Run them in order.
+The kit ships three migration files. Run them in order.
 
 **Option A: Supabase CLI (recommended)**
 
@@ -99,6 +99,7 @@ supabase db push
 3. Click **New query**
 4. Open `supabase/migrations/001_subscriptions.sql`, copy the entire contents, paste, and click **Run**
 5. Open `supabase/migrations/002_rls_policies.sql`, copy the entire contents, paste, and click **Run**
+6. Open `supabase/migrations/003_remove_insert_policy.sql`, copy the entire contents, paste, and click **Run**
 
 ### 4c. Verify the table was created
 
