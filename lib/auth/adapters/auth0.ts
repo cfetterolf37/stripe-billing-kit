@@ -1,6 +1,9 @@
 /**
  * Auth Adapter — Auth0 (via @auth0/nextjs-auth0)
  *
+ * EXAMPLE ONLY: this needs database, RLS and auth page changes too.
+ * See "Using a different auth provider" in the README.
+ *
  * Usage:
  *   1. npm install @auth0/nextjs-auth0
  *   2. Copy this file to lib/auth/index.ts (replace the Supabase default)

@@ -70,8 +70,10 @@ export async function handleWebhookEvent(event: Stripe.Event): Promise<boolean> 
 
     case 'customer.subscription.created':
     case 'customer.subscription.updated': {
-      const subscription = event.data.object as Stripe.Subscription
-      await syncSubscription(subscription)
+      // Stripe doesn't guarantee event order, so fetch the current state
+      // instead of trusting the snapshot inside the event.
+      const { id } = event.data.object as Stripe.Subscription
+      await syncSubscription(await stripe.subscriptions.retrieve(id))
       return true
     }
 
