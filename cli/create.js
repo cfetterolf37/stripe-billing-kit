@@ -35,7 +35,27 @@ function detectPackageManager() {
   return 'npm'
 }
 
+// ─── Detect versions ──────────────────────────────────────────────────────────
+
+/** Major version of a package in the target project, or null if not installed. */
+function majorVersion(name) {
+  try {
+    const file = path.join(targetDir, 'node_modules', name, 'package.json')
+    return parseInt(JSON.parse(fs.readFileSync(file, 'utf8')).version, 10)
+  } catch {
+    // Not installed yet. Fall back to the range in package.json.
+  }
+  const pkg = JSON.parse(fs.readFileSync(path.join(targetDir, 'package.json'), 'utf8'))
+  const range = pkg.dependencies?.[name] || pkg.devDependencies?.[name]
+  if (!range) return null
+  const match = range.match(/\d+/)
+  return match ? parseInt(match[0], 10) : Infinity // e.g. "latest"
+}
+
 // ─── Copy files recursively ───────────────────────────────────────────────────
+
+// These need more than a plain copy. See setUpStyles() and setUpSessionRefresh().
+const HANDLED_SEPARATELY = ['middleware.ts', path.join('app', 'globals.css')]
 
 function copyDir(src, dest) {
   fs.mkdirSync(dest, { recursive: true })
@@ -44,6 +64,7 @@ function copyDir(src, dest) {
   for (const entry of entries) {
     const srcPath = path.join(src, entry.name)
     const destPath = path.join(dest, entry.name)
+    if (HANDLED_SEPARATELY.includes(path.relative(targetDir, destPath))) continue
 
     if (entry.isDirectory()) {
       copyDir(srcPath, destPath)
@@ -57,6 +78,65 @@ function copyDir(src, dest) {
       }
     }
   }
+}
+
+// ─── Styles ───────────────────────────────────────────────────────────────────
+
+const THEME_IMPORT = '@import "./billing-kit.css";'
+
+/**
+ * Adds the kit's theme to the project's stylesheet.
+ * Returns a warning if the user has to finish the setup by hand.
+ */
+function setUpStyles(templateDir) {
+  const cssPath = path.join(targetDir, 'app', 'globals.css')
+  const tailwind = majorVersion('tailwindcss')
+
+  if (tailwind === null || tailwind < 4) {
+    const found = tailwind === null ? 'Tailwind CSS is not installed' : `This project uses Tailwind CSS ${tailwind}`
+    return `${found}, and the kit's styles need version 4.\n     See "Styling" in docs/SETUP.md.`
+  }
+
+  if (!fs.existsSync(cssPath)) {
+    fs.copyFileSync(path.join(templateDir, 'app', 'globals.css'), cssPath)
+    console.log('  ✓ app/globals.css')
+    return null
+  }
+
+  const css = fs.readFileSync(cssPath, 'utf8')
+  if (css.includes('billing-kit.css')) return null
+
+  // Right after Tailwind, so the project's own theme still wins.
+  const tailwindImport = /^[ \t]*@import\s+["']tailwindcss["'][^;\n]*;?[ \t]*$/m
+  if (!tailwindImport.test(css)) {
+    return `Couldn't find the Tailwind import in app/globals.css.\n     Add this line after it: ${THEME_IMPORT}`
+  }
+  fs.writeFileSync(cssPath, css.replace(tailwindImport, (line) => `${line}\n${THEME_IMPORT}`))
+  console.log('  ✓ app/globals.css (added the billing kit theme import)')
+  return null
+}
+
+// ─── Session refresh ──────────────────────────────────────────────────────────
+
+/** Next.js 16 renamed middleware.ts to proxy.ts, and fails if both exist. */
+function setUpSessionRefresh(templateDir) {
+  const existing = ['proxy.ts', 'proxy.js', 'middleware.ts', 'middleware.js']
+    .find((file) => fs.existsSync(path.join(targetDir, file)))
+  const source = fs.readFileSync(path.join(templateDir, 'middleware.ts'), 'utf8')
+
+  if (existing) {
+    if (fs.readFileSync(path.join(targetDir, existing), 'utf8').includes('@supabase/ssr')) return null
+    return `You already have ${existing}, so the kit's Supabase session refresh was not added.\n     Merge it in from: https://github.com/cfetterolf37/stripe-billing-kit/blob/main/middleware.ts`
+  }
+
+  const useProxy = majorVersion('next') >= 16
+  const file = useProxy ? 'proxy.ts' : 'middleware.ts'
+  const content = useProxy
+    ? source.replace('export async function middleware(', 'export async function proxy(').replace(' * Middleware\n', ' * Proxy (called middleware before Next.js 16)\n')
+    : source
+  fs.writeFileSync(path.join(targetDir, file), content)
+  console.log(`  ✓ ${file}`)
+  return null
 }
 
 // ─── Check for existing Next.js project ──────────────────────────────────────
@@ -126,12 +206,17 @@ async function main() {
   // Copy all template files
   console.log('  Copying files:')
   copyDir(templateDir, targetDir)
+  const warnings = [setUpStyles(templateDir), setUpSessionRefresh(templateDir)].filter(Boolean)
 
   // Check missing dependencies
   const missing = checkDependencies()
   const pm = detectPackageManager()
 
   console.log('\n  Done.\n')
+
+  for (const warning of warnings) {
+    console.log(`  ⚠  ${warning}\n`)
+  }
 
   if (missing.length > 0) {
     const installCmd = {

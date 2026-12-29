@@ -78,7 +78,7 @@ for dir in app components docs hooks lib supabase types; do
 done
 
 header "Copying files into template/..."
-for file in middleware.ts vercel.json .env.example CLAUDE.md tailwind.config.ts tsconfig.json; do
+for file in middleware.ts vercel.json .env.example CLAUDE.md tsconfig.json; do
   maybe_cp_file "$SOURCE/$file" "$TEMPLATE/$file"
 done
 
@@ -88,6 +88,7 @@ header "Updating npm package root..."
 maybe_cp_file "$SOURCE/package.npm.json" "$NPM_DIR/package.json"
 maybe_cp_file "$SOURCE/cli/create.js" "$NPM_DIR/cli/create.js"
 maybe_cp_file "$SOURCE/README.md" "$NPM_DIR/README.md"
+maybe_cp_file "$SOURCE/LICENSE" "$NPM_DIR/LICENSE"
 
 # ─── Done ─────────────────────────────────────────────────────────────────────
 

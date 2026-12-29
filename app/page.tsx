@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { redirect } from 'next/navigation'
 import { getCurrentUser } from '@/lib/auth'
 
@@ -7,12 +8,16 @@ import { getCurrentUser } from '@/lib/auth'
  *
  * Replace this with your own landing page if needed.
  */
-export default async function RootPage() {
+export default function RootPage() {
+  return (
+    <Suspense>
+      <RedirectUser />
+    </Suspense>
+  )
+}
+
+async function RedirectUser(): Promise<never> {
   const user = await getCurrentUser()
 
-  if (user) {
-    redirect('/dashboard')
-  } else {
-    redirect('/login')
-  }
+  redirect(user ? '/dashboard' : '/login')
 }

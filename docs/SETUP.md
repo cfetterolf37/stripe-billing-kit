@@ -29,6 +29,21 @@ That's the full dependency list. No other packages required.
 
 ---
 
+### Styling
+
+The kit's styles need **Tailwind CSS 4**, which new Next.js apps already use. The installer adds one line to `app/globals.css`:
+
+```css
+@import "tailwindcss";
+@import "./billing-kit.css";
+```
+
+Keep it right after the Tailwind import so your own theme takes priority. If the installer couldn't add it, add it yourself.
+
+**On Tailwind CSS 3,** either [upgrade to version 4](https://tailwindcss.com/docs/upgrade-guide), or define these colors in your `tailwind.config`: `background`, `foreground`, `primary`, `muted`, `border`, `input` and `destructive`, with a `foreground` shade for `primary`, `muted` and `destructive`. Then delete `app/billing-kit.css`.
+
+---
+
 ## Step 2 — Copy the kit files into your project
 
 Copy the following directories from the kit into your project root:
