@@ -37,24 +37,30 @@ npx create-stripe-billing-kit
 
 ## Why this kit
 
-Most billing starters wire up Checkout and a webhook handler and call it done. This kit goes further:
+Most billing starters stop once Checkout and a webhook handler are wired up. This kit also covers what comes next: deciding which features each plan can use, and checking that in one consistent way across your app.
 
-| Feature | This kit | Vercel's template (7.6k ⭐) |
+### How it compares
+
+The closest well-known option is [nextjs/saas-starter](https://github.com/nextjs/saas-starter), which replaced Vercel's older `nextjs-subscription-payments` template (archived in January 2025). It's a good starter with a different focus:
+
+| | This kit | nextjs/saas-starter |
 |---|---|---|
-| Stripe Checkout + Portal | ✅ | ✅ |
-| Webhook handler (idempotent) | ✅ | ✅ |
-| Supabase schema + RLS migrations | ✅ | ✅ |
-| Typed feature gates (`hasFeatureAccess`, `requireFeature`) | ✅ | ❌ |
-| `<FeatureGate>` client component | ✅ | ❌ |
-| Usage limit enforcement (`checkLimit`) | ✅ | ❌ |
-| `useSubscription` with per-user realtime filter | ✅ | ❌ |
-| `useFeatureAccess` hook | ✅ | ❌ |
-| `UpgradePrompt` fallback component | ✅ | ❌ |
-| Monthly/yearly toggle with exact savings per plan | ✅ | ❌ |
-| Full auth pages (login, signup, callback, signout) | ✅ | ❌ |
-| Auth-agnostic adapter (swap Clerk, NextAuth, Auth0) | ✅ | ❌ |
-| Dark mode (CSS variables + `darkMode: 'class'`) | ✅ | ❌ |
-| Unit tests (vitest) + E2E tests (Playwright) | ✅ | ❌ |
+| How you start | Add to an existing Next.js app with `npx`, or clone | Clone as a new app |
+| Database | Supabase, with SQL migrations and RLS | Postgres with Drizzle ORM |
+| Auth | Supabase Auth | Built-in email/password with JWT cookies |
+| Stripe Checkout + Customer Portal | ✅ | ✅ |
+| Subscriptions belong to | A user | A team |
+| Typed feature gates by plan (server, hook, component) | ✅ | ❌ |
+| Usage limit helper (`checkLimit`) | ✅ | ❌ |
+| Live subscription updates in the UI | ✅ | ❌ |
+| Monthly/yearly pricing toggle | ✅ | ❌ |
+| Included tests | Vitest + Playwright | ❌ |
+| Teams with owner/member roles | ❌ | ✅ |
+| Activity log | ❌ | ✅ |
+
+**Use this kit** if you're on Supabase and want plan-based feature access. **Use saas-starter** if you're starting a new app and need teams and roles.
+
+_Compared in December 2026. Spotted something out of date? Please open an issue._
 
 ---
 
