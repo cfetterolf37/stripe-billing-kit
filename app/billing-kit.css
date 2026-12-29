@@ -1,0 +1,27 @@
+/*
+ * Stripe Billing Kit theme (Tailwind CSS 4)
+ *
+ * Colors used by the kit's pages and components. Import this right after
+ * Tailwind, so anything you define later in your own @theme wins:
+ *
+ *   @import "tailwindcss";
+ *   @import "./billing-kit.css";
+ *
+ * Most colors are mixed from your background and foreground, so they follow
+ * your light and dark themes automatically.
+ */
+@theme {
+  --color-background: #ffffff;
+  --color-foreground: #09090b;
+}
+
+@theme inline {
+  --color-primary: var(--color-foreground);
+  --color-primary-foreground: var(--color-background);
+  --color-muted: color-mix(in oklab, var(--color-foreground) 5%, var(--color-background));
+  --color-muted-foreground: color-mix(in oklab, var(--color-foreground) 60%, var(--color-background));
+  --color-border: color-mix(in oklab, var(--color-foreground) 12%, var(--color-background));
+  --color-input: color-mix(in oklab, var(--color-foreground) 12%, var(--color-background));
+  --color-destructive: #dc2626;
+  --color-destructive-foreground: #ffffff;
+}

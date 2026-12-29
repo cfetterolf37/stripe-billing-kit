@@ -7,11 +7,11 @@ Read this before making any changes to billing-related files.
 
 ## What this project is
 
-A complete Next.js 15 + Supabase + Stripe billing starter kit.
+A complete Next.js 15/16 + Supabase + Stripe billing starter kit.
 Includes auth pages, protected dashboard, full billing UI, webhook handling,
 feature gates, and a CLI scaffolder for publishing to npm.
 
-Stack: Next.js 15 App Router, TypeScript, Supabase (auth + database), Stripe (billing), Tailwind CSS.
+Stack: Next.js 15 or 16 App Router, TypeScript, Supabase (auth + database), Stripe (billing), Tailwind CSS.
 
 ---
 
@@ -38,7 +38,8 @@ app/
     signout/route.ts        POST /auth/signout — signs out + redirects to /login
   layout.tsx                Root layout with Inter font
   page.tsx                  Root redirect: /dashboard if authed, /login if not
-  globals.css               Tailwind base + CSS variable theme (light + dark)
+  globals.css               Tailwind 4 import + light and dark colors
+  billing-kit.css           Kit theme; colors are mixed from background/foreground
 
 lib/
   stripe/
@@ -79,6 +80,7 @@ types/billing.ts            PlanTier, SubscriptionStatus, SubscriptionRow, PlanC
                             CreateCheckoutParams, ApiError, HandledStripeEvent
 
 middleware.ts               Supabase session refresh on every request — required for SSR auth
+                            (the CLI installs it as proxy.ts on Next.js 16)
 
 supabase/migrations/
   001_subscriptions.sql     Creates subscriptions table, unique constraints, indexes,

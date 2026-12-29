@@ -2,7 +2,7 @@
 
 Production-ready Stripe billing for Next.js + Supabase — with a typed feature gate system that most starters skip entirely.
 
-**Stack:** Next.js 15 (App Router) · TypeScript · Supabase · Stripe · Tailwind CSS
+**Stack:** Next.js 15 or 16 (App Router) · TypeScript · Supabase · Stripe · Tailwind CSS 4
 
 ```bash
 npx create-stripe-billing-kit
@@ -152,8 +152,8 @@ The kit is built for Supabase Auth. Server code gets the current user from one f
 
 - `lib/utils.ts` — `cn()` utility (clsx + tailwind-merge)
 - Full TypeScript types in `types/billing.ts` — single source of truth
-- `middleware.ts` — Supabase session refresh (required for SSR auth)
-- `tailwind.config.ts` — shadcn-compatible CSS variable theme with `darkMode: 'class'`
+- `middleware.ts` — Supabase session refresh, required for SSR auth (installed as `proxy.ts` on Next.js 16)
+- `app/billing-kit.css` — Tailwind CSS 4 theme that follows your app's background and foreground colors
 - `vercel.json` — 30s function timeout for the webhook route
 
 ### Tests
@@ -242,7 +242,8 @@ app/
     signout/route.ts        Signs out and redirects to /login
   layout.tsx                Root layout
   page.tsx                  Root page (redirects to /dashboard or /login)
-  globals.css               Tailwind base styles + CSS variable theme
+  globals.css               Tailwind import + light and dark colors
+  billing-kit.css           The kit's theme (Tailwind CSS 4)
 
 lib/
   auth/
@@ -284,7 +285,7 @@ tests/
 
 types/billing.ts            All TypeScript types (single source of truth)
 middleware.ts               Supabase session refresh on every request
-tailwind.config.ts          Tailwind config — darkMode: 'class', CSS variable theme
+postcss.config.mjs          Tailwind CSS 4 setup
 vitest.config.ts            Vitest unit test configuration
 playwright.config.ts        Playwright E2E configuration
 vercel.json                 30s timeout for webhook function

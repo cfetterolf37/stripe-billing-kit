@@ -8,15 +8,26 @@
  * Replace with your own nav component as needed.
  */
 
+import { Suspense } from 'react'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { getCurrentUser } from '@/lib/auth'
 
-export default async function DashboardLayout({
+export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+  // Reading the session is per-request work. Next.js 16 needs it inside
+  // Suspense when cacheComponents is on, which is the default for new apps.
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-muted/20" />}>
+      <ProtectedShell>{children}</ProtectedShell>
+    </Suspense>
+  )
+}
+
+async function ProtectedShell({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser()
 
   if (!user) redirect('/login')
