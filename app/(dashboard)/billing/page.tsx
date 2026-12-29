@@ -16,10 +16,11 @@ import {
 } from '@/components/billing/index'
 
 interface BillingPageProps {
-  searchParams: { checkout?: string }
+  searchParams: Promise<{ checkout?: string }>
 }
 
 export default async function BillingPage({ searchParams }: BillingPageProps) {
+  const { checkout } = await searchParams
   const user = await getCurrentUser()
 
   if (!user) redirect('/login')
@@ -32,12 +33,12 @@ export default async function BillingPage({ searchParams }: BillingPageProps) {
     <div className="mx-auto max-w-4xl px-4 py-12">
 
       {/* Checkout result banner */}
-      {searchParams.checkout === 'success' && (
+      {checkout === 'success' && (
         <div className="mb-8 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800 dark:border-green-800 dark:bg-green-900/20 dark:text-green-300">
           Subscription activated. Welcome aboard!
         </div>
       )}
-      {searchParams.checkout === 'canceled' && (
+      {checkout === 'canceled' && (
         <div className="mb-8 rounded-lg border border-border bg-muted p-4 text-sm text-muted-foreground">
           Checkout canceled. No changes were made.
         </div>
