@@ -14,6 +14,27 @@ npx create-stripe-billing-kit
 
 ---
 
+> [!WARNING]
+> **Security: set up your project before 1.0.3? Run one migration.**
+>
+> In versions 1.0.0–1.0.2, a signed-in user with no subscription row could create their own on a paid plan without paying. Upgrading the package doesn't fix a database that's already set up.
+>
+> **To fix it**, run this in the Supabase SQL Editor:
+>
+> ```sql
+> DROP POLICY IF EXISTS "users_insert_own_subscription" ON public.subscriptions;
+> ```
+>
+> **Then check for abuse** by comparing paid rows with your Stripe Dashboard:
+>
+> ```sql
+> SELECT user_id, plan, status, stripe_customer_id, stripe_subscription_id, created_at
+> FROM public.subscriptions
+> WHERE plan <> 'free';
+> ```
+>
+> New projects created with 1.0.3 or later already include the fix.
+
 ## Why this kit
 
 Most billing starters wire up Checkout and a webhook handler and call it done. This kit goes further:
