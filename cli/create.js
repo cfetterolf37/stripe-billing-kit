@@ -9,7 +9,8 @@
  *   pnpm dlx create-stripe-billing-kit
  *
  * What it does:
- * 1. Copies all kit files into your existing Next.js project (or target dir)
+ * 1. Copies all kit files into your existing Next.js project (or target dir).
+ *    Code goes in src/ if your project uses it.
  * 2. Checks for required dependencies and prints the install command
  * 3. Prints next steps
  */
@@ -26,6 +27,26 @@ const targetArg = targetIndex !== -1 ? args[targetIndex + 1] : null
 const targetDir = targetArg
   ? path.resolve(process.cwd(), targetArg)
   : process.cwd()
+
+// ─── Detect src directory ─────────────────────────────────────────────────────
+
+const inTarget = (...parts) => path.join(targetDir, ...parts)
+
+/**
+ * Next.js ignores src/app when a top-level app folder exists, so adding one to
+ * a src project would hide the whole app. Kit code goes in src/ instead.
+ */
+const usesSrcDir =
+  !fs.existsSync(inTarget('app')) &&
+  !fs.existsSync(inTarget('pages')) &&
+  (fs.existsSync(inTarget('src', 'app')) || fs.existsSync(inTarget('src', 'pages')))
+
+const hadBothAppFolders = fs.existsSync(inTarget('app')) && fs.existsSync(inTarget('src', 'app'))
+
+const codeDir = usesSrcDir ? inTarget('src') : targetDir
+
+// Everything else (docs, supabase, config files) stays in the project root.
+const CODE_FOLDERS = ['app', 'components', 'hooks', 'lib', 'types']
 
 // ─── Detect package manager ───────────────────────────────────────────────────
 
@@ -55,23 +76,44 @@ function majorVersion(name) {
 // ─── Copy files recursively ───────────────────────────────────────────────────
 
 // These need more than a plain copy. See setUpStyles() and setUpSessionRefresh().
-const HANDLED_SEPARATELY = ['middleware.ts', path.join('app', 'globals.css')]
+const HANDLED_SEPARATELY = [
+  path.join(codeDir, 'app', 'globals.css'),
+  inTarget('middleware.ts'),
+]
 
-function copyDir(src, dest) {
+function copyTemplate(templateDir) {
+  for (const folder of CODE_FOLDERS) {
+    const src = path.join(templateDir, folder)
+    if (fs.existsSync(src)) copyDir(src, path.join(codeDir, folder))
+  }
+  copyDir(templateDir, targetDir, CODE_FOLDERS)
+}
+
+/** Kit files that mention code paths need adjusting for src projects. */
+function readTemplateFile(file) {
+  const content = fs.readFileSync(file)
+  if (!usesSrcDir) return content
+  if (path.basename(file) === 'vercel.json') return content.toString().replace('"app/', '"src/app/')
+  if (path.basename(file) === 'tsconfig.json') return content.toString().replace('"./*"', '"./src/*"')
+  return content
+}
+
+function copyDir(src, dest, skip = []) {
   fs.mkdirSync(dest, { recursive: true })
   const entries = fs.readdirSync(src, { withFileTypes: true })
 
   for (const entry of entries) {
+    if (skip.includes(entry.name)) continue
     const srcPath = path.join(src, entry.name)
     const destPath = path.join(dest, entry.name)
-    if (HANDLED_SEPARATELY.includes(path.relative(targetDir, destPath))) continue
+    if (HANDLED_SEPARATELY.includes(destPath)) continue
 
     if (entry.isDirectory()) {
       copyDir(srcPath, destPath)
     } else {
       // Don't overwrite existing files unless they're kit-specific
       if (!fs.existsSync(destPath) || entry.name === '.env.example') {
-        fs.copyFileSync(srcPath, destPath)
+        fs.writeFileSync(destPath, readTemplateFile(srcPath))
         console.log(`  ✓ ${path.relative(targetDir, destPath)}`)
       } else {
         console.log(`  ~ skipped (exists): ${path.relative(targetDir, destPath)}`)
@@ -89,7 +131,8 @@ const THEME_IMPORT = '@import "./billing-kit.css";'
  * Returns a warning if the user has to finish the setup by hand.
  */
 function setUpStyles(templateDir) {
-  const cssPath = path.join(targetDir, 'app', 'globals.css')
+  const cssPath = path.join(codeDir, 'app', 'globals.css')
+  const cssName = path.relative(targetDir, cssPath)
   const tailwind = majorVersion('tailwindcss')
 
   if (tailwind === null || tailwind < 4) {
@@ -99,7 +142,7 @@ function setUpStyles(templateDir) {
 
   if (!fs.existsSync(cssPath)) {
     fs.copyFileSync(path.join(templateDir, 'app', 'globals.css'), cssPath)
-    console.log('  ✓ app/globals.css')
+    console.log(`  ✓ ${cssName}`)
     return null
   }
 
@@ -109,10 +152,10 @@ function setUpStyles(templateDir) {
   // Right after Tailwind, so the project's own theme still wins.
   const tailwindImport = /^[ \t]*@import\s+["']tailwindcss["'][^;\n]*;?[ \t]*$/m
   if (!tailwindImport.test(css)) {
-    return `Couldn't find the Tailwind import in app/globals.css.\n     Add this line after it: ${THEME_IMPORT}`
+    return `Couldn't find the Tailwind import in ${cssName}.\n     Add this line after it: ${THEME_IMPORT}`
   }
   fs.writeFileSync(cssPath, css.replace(tailwindImport, (line) => `${line}\n${THEME_IMPORT}`))
-  console.log('  ✓ app/globals.css (added the billing kit theme import)')
+  console.log(`  ✓ ${cssName} (added the billing kit theme import)`)
   return null
 }
 
@@ -121,11 +164,11 @@ function setUpStyles(templateDir) {
 /** Next.js 16 renamed middleware.ts to proxy.ts, and fails if both exist. */
 function setUpSessionRefresh(templateDir) {
   const existing = ['proxy.ts', 'proxy.js', 'middleware.ts', 'middleware.js']
-    .find((file) => fs.existsSync(path.join(targetDir, file)))
+    .find((file) => fs.existsSync(path.join(codeDir, file)))
   const source = fs.readFileSync(path.join(templateDir, 'middleware.ts'), 'utf8')
 
   if (existing) {
-    if (fs.readFileSync(path.join(targetDir, existing), 'utf8').includes('@supabase/ssr')) return null
+    if (fs.readFileSync(path.join(codeDir, existing), 'utf8').includes('@supabase/ssr')) return null
     return `You already have ${existing}, so the kit's Supabase session refresh was not added.\n     Merge it in from: https://github.com/cfetterolf37/stripe-billing-kit/blob/main/middleware.ts`
   }
 
@@ -134,9 +177,26 @@ function setUpSessionRefresh(templateDir) {
   const content = useProxy
     ? source.replace('export async function middleware(', 'export async function proxy(').replace(' * Middleware\n', ' * Proxy (called middleware before Next.js 16)\n')
     : source
-  fs.writeFileSync(path.join(targetDir, file), content)
-  console.log(`  ✓ ${file}`)
+  const destPath = path.join(codeDir, file)
+  fs.writeFileSync(destPath, content)
+  console.log(`  ✓ ${path.relative(targetDir, destPath)}`)
   return null
+}
+
+// ─── Project layout checks ────────────────────────────────────────────────────
+
+/** The kit's imports look like '@/lib/...', so '@/*' must point at its code. */
+function checkImportAlias() {
+  const file = ['tsconfig.json', 'jsconfig.json'].find((name) => fs.existsSync(inTarget(name)))
+  const match = file && fs.readFileSync(inTarget(file), 'utf8').match(/"@\/\*"\s*:\s*\[\s*"([^"]+)"/)
+  const expected = usesSrcDir ? './src/*' : './*'
+  if (match && path.posix.normalize(match[1]) === path.posix.normalize(expected)) return null
+  return `The kit's imports need this in "paths" in ${file || 'tsconfig.json'}:\n     "@/*": ["${expected}"]`
+}
+
+function checkDuplicateApp() {
+  if (!hadBothAppFolders) return null
+  return 'This project has both app/ and src/app/. Next.js ignores src/app/ when app/ exists.\n     If an earlier version of this kit created app/, move your changes out and delete it.'
 }
 
 // ─── Check for existing Next.js project ──────────────────────────────────────
@@ -205,8 +265,13 @@ async function main() {
 
   // Copy all template files
   console.log('  Copying files:')
-  copyDir(templateDir, targetDir)
-  const warnings = [setUpStyles(templateDir), setUpSessionRefresh(templateDir)].filter(Boolean)
+  copyTemplate(templateDir)
+  const warnings = [
+    setUpStyles(templateDir),
+    setUpSessionRefresh(templateDir),
+    checkImportAlias(),
+    checkDuplicateApp(),
+  ].filter(Boolean)
 
   // Check missing dependencies
   const missing = checkDependencies()
