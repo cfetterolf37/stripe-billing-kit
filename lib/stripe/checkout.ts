@@ -55,12 +55,10 @@ export async function createCheckoutSession(
     ],
 
     // Re-use existing customer if one exists; otherwise Stripe creates a new one.
+    // Don't set customer_creation here: Stripe rejects it in subscription mode.
     ...(stripeCustomerId
       ? { customer: stripeCustomerId }
-      : {
-          customer_email: userEmail,
-          customer_creation: 'always',
-        }),
+      : { customer_email: userEmail }),
 
     // Allow promo codes on the checkout page.
     allow_promotion_codes: true,
