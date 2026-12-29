@@ -137,7 +137,9 @@ This is the most common break point when developers modify the kit.
 
 ### Idempotency
 
-All Supabase writes use `upsert`. Stripe may deliver the same event more than once.
+Stripe may deliver the same event more than once, and out of order.
+Use `upsert` only when the write includes `user_id`; otherwise use `update`, because
+`user_id` is NOT NULL and Postgres checks that before `ON CONFLICT`.
 Handlers must produce the same result when called multiple times.
 
 ### Auth callback initializes billing

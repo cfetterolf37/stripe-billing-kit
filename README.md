@@ -116,62 +116,16 @@ const { hasAccess, loading } = useFeatureAccess('apiAccess')
 - `<FeatureGate>` — conditionally renders based on plan access
 - `<UpgradePrompt>` — pre-built upgrade CTA that links to `/billing`
 
-### Auth adapter — swap providers without touching billing code
+### Using a different auth provider
 
-The billing system uses a single `getCurrentUser()` function as its auth boundary. Swap `lib/auth/index.ts` to change providers — the rest of the codebase doesn't change.
+The kit is built for Supabase Auth. Server code gets the current user from one function, `getCurrentUser()` in `lib/auth/index.ts`, which is a good starting point if you want another provider. **It isn't a drop-in swap, though.** You'd also need to change:
 
-**Default (Supabase Auth) — `lib/auth/index.ts`:**
-```ts
-import { createServerClient } from '@/lib/supabase/server'
+- **Database:** `subscriptions.user_id` is a UUID that references `auth.users`. Clerk and Auth0 IDs aren't UUIDs, so change the column to `TEXT`. For any other provider, drop the foreign key.
+- **Row Level Security and live updates:** the read policy uses `auth.uid()`, which needs a Supabase session. Without one, `useSubscription` still loads the plan, but it won't update live.
+- **Auth pages and session handling:** replace the login, signup, callback and sign-out routes, plus `middleware.ts`.
+- **New users:** call `getOrCreateCustomer()` and `ensureSubscriptionRow()` when someone signs up.
 
-export type AuthUser = { id: string; email: string }
-
-export async function getCurrentUser(): Promise<AuthUser | null> {
-  const supabase = await createServerClient()
-  const { data: { user }, error } = await supabase.auth.getUser()
-  if (error || !user || !user.email) return null
-  return { id: user.id, email: user.email }
-}
-```
-
-**Clerk — copy from `lib/auth/adapters/clerk.ts`:**
-```ts
-import { currentUser } from '@clerk/nextjs/server'
-
-export async function getCurrentUser(): Promise<AuthUser | null> {
-  const user = await currentUser()
-  if (!user) return null
-  return {
-    id: user.id,
-    email: user.emailAddresses[0]?.emailAddress ?? '',
-  }
-}
-```
-
-**NextAuth — copy from `lib/auth/adapters/nextauth.ts`:**
-```ts
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/app/api/auth/[...nextauth]/route'
-
-export async function getCurrentUser(): Promise<AuthUser | null> {
-  const session = await getServerSession(authOptions)
-  if (!session?.user?.id || !session.user.email) return null
-  return { id: session.user.id, email: session.user.email }
-}
-```
-
-**Auth0 — copy from `lib/auth/adapters/auth0.ts`:**
-```ts
-import { getSession } from '@auth0/nextjs-auth0'
-
-export async function getCurrentUser(): Promise<AuthUser | null> {
-  const session = await getSession()
-  if (!session?.user) return null
-  return { id: session.user.sub, email: session.user.email ?? '' }
-}
-```
-
-Each adapter file includes full setup instructions and new-user billing initialization notes (Clerk webhook, NextAuth events, Auth0 Actions).
+`lib/auth/adapters/` has example `getCurrentUser()` functions for Clerk, NextAuth and Auth0. They're untested starting points.
 
 ### Auth (Supabase default)
 
@@ -288,9 +242,9 @@ lib/
   auth/
     index.ts                getCurrentUser() — swap this to change auth provider
     adapters/
-      clerk.ts              Clerk adapter (copy to index.ts to use)
-      nextauth.ts           NextAuth adapter (copy to index.ts to use)
-      auth0.ts              Auth0 adapter (copy to index.ts to use)
+      clerk.ts              Clerk example (needs database changes too)
+      nextauth.ts           NextAuth example (needs database changes too)
+      auth0.ts              Auth0 example (needs database changes too)
   stripe/
     client.ts               Stripe SDK singleton (server-only)
     checkout.ts             createCheckoutSession(), updateSubscription()

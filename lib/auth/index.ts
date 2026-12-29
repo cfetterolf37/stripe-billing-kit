@@ -2,7 +2,8 @@
  * Auth Adapter — Default (Supabase Auth)
  *
  * Exports a single `getCurrentUser()` function used throughout the app.
- * Swap this file with any adapter in lib/auth/adapters/ to change providers.
+ * Changing providers takes more than replacing this file. See
+ * "Using a different auth provider" in the README.
  *
  * Contract: returns { id, email } for authenticated users, null otherwise.
  * The `id` must be the same value stored in subscriptions.user_id.

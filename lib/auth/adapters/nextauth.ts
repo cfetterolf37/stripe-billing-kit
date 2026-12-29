@@ -1,6 +1,9 @@
 /**
  * Auth Adapter — NextAuth (Auth.js)
  *
+ * EXAMPLE ONLY: this needs database, RLS and auth page changes too.
+ * See "Using a different auth provider" in the README.
+ *
  * Usage:
  *   1. npm install next-auth
  *   2. Copy this file to lib/auth/index.ts (replace the Supabase default)
