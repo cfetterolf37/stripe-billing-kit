@@ -8,32 +8,33 @@ Production-ready Stripe billing for Next.js + Supabase — with a typed feature 
 npx create-stripe-billing-kit
 ```
 
-> Run inside an existing Next.js project to scaffold billing in seconds.
+> Run inside an existing Next.js project to scaffold billing in seconds. If your code is in `src/`, the kit's code goes there too.
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/cfetterolf37/stripe-billing-kit)
 
 ---
 
 > [!WARNING]
-> **Security: set up your project before 1.0.3? Run one migration.**
+> **Set up your project before 1.0.4? You need two fixes.** Updating the package doesn't change files or databases that are already set up.
 >
-> In versions 1.0.0–1.0.2, a signed-in user with no subscription row could create their own on a paid plan without paying. Upgrading the package doesn't fix a database that's already set up.
+> **1. Subscription changes weren't saved** (1.0.0–1.0.3). After the first purchase, renewals, plan changes, failed payments and scheduled cancellations never reached your database, so users could have the wrong plan.
 >
-> **To fix it**, run this in the Supabase SQL Editor:
+> - Replace your copies of [`lib/billing/sync.ts`](lib/billing/sync.ts) and [`lib/stripe/webhooks.ts`](lib/stripe/webhooks.ts) with the current versions, keeping any changes you made.
+> - Compare the plans in your `subscriptions` table with your Stripe Dashboard. Wrong rows correct themselves on that subscription's next Stripe event, or you can fix them by hand.
+>
+> **2. Users could give themselves a paid plan** (1.0.0–1.0.2). A signed-in user with no subscription row could create one on any plan. Run this in the Supabase SQL Editor:
 >
 > ```sql
 > DROP POLICY IF EXISTS "users_insert_own_subscription" ON public.subscriptions;
 > ```
 >
-> **Then check for abuse** by comparing paid rows with your Stripe Dashboard:
+> Then look for paid rows that don't match a real Stripe subscription:
 >
 > ```sql
 > SELECT user_id, plan, status, stripe_customer_id, stripe_subscription_id, created_at
 > FROM public.subscriptions
 > WHERE plan <> 'free';
 > ```
->
-> New projects created with 1.0.3 or later already include the fix.
 
 ## Why this kit
 
